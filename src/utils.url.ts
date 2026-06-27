@@ -66,6 +66,13 @@ export function withQuery(input: string, query?: QueryObject): string {
     return input;
   }
 
+  // Preserve any URL fragment so it is not swallowed into the query string.
+  const hashIndex = input.indexOf("#");
+  const hash = hashIndex === -1 ? "" : input.slice(hashIndex);
+  if (hashIndex !== -1) {
+    input = input.slice(0, hashIndex);
+  }
+
   const searchIndex = input.indexOf("?");
 
   if (searchIndex === -1) {
@@ -80,7 +87,7 @@ export function withQuery(input: string, query?: QueryObject): string {
       });
     const searchParams = new URLSearchParams(normalizedQuery);
     const queryString = searchParams.toString();
-    return queryString ? `${input}?${queryString}` : input;
+    return (queryString ? `${input}?${queryString}` : input) + hash;
   }
 
   const searchParams = new URLSearchParams(input.slice(searchIndex + 1));
@@ -99,7 +106,7 @@ export function withQuery(input: string, query?: QueryObject): string {
   }
 
   const queryString = searchParams.toString();
-  return queryString ? `${base}?${queryString}` : base;
+  return (queryString ? `${base}?${queryString}` : base) + hash;
 }
 
 function normalizeQueryValue(value: QueryValue): string {

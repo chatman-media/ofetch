@@ -10,6 +10,7 @@ import {
 import { Readable } from "node:stream";
 import { H3, HTTPError, readBody, serve } from "h3";
 import { $fetch } from "../src/index.ts";
+import { withQuery } from "../src/utils.url.ts";
 
 describe("ofetch", () => {
   let listener: ReturnType<typeof serve>;
@@ -523,5 +524,27 @@ describe("ofetch", () => {
       signal: expect.any(AbortSignal),
       timeout: 10_000,
     });
+  });
+});
+
+describe("withQuery", () => {
+  it("preserves the URL fragment when there is no existing query", () => {
+    expect(withQuery("/path#section", { a: 1 })).toBe("/path?a=1#section");
+  });
+
+  it("preserves the URL fragment when a query already exists", () => {
+    expect(withQuery("/path?x=1#section", { a: 2 })).toBe(
+      "/path?x=1&a=2#section"
+    );
+  });
+
+  it("keeps the fragment when all query params are removed", () => {
+    expect(withQuery("/path?x=1#section", { x: undefined })).toBe(
+      "/path#section"
+    );
+  });
+
+  it("does not treat a `?` inside the fragment as a query delimiter", () => {
+    expect(withQuery("/path#a?b", { q: 1 })).toBe("/path?q=1#a?b");
   });
 });
